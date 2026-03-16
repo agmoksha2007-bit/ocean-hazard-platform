@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Live Map — Ocean Hazard Platform{% endblock %}
+{% block page_title %}LIVE MAP{% endblock %}
+
+{% block extra_css %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+  /* ── Map container ── */
+  #leafletMap {
+    width: 100%;
+    height: 460px;
+    border-radius: 0 0 13px 13px;
+    z-index: 1;
+    background: #e8eef4;   /* light grey — matches bright Voyager tile loading state */
+  }
+
+  /* ── Leaflet popup — dark theme ── */
+  .leaflet-popup-content-wrapper {
+    background: rgba(4, 18, 44, 0.97) !important;
+    border: 1px solid rgba(0, 229, 255, 0.25) !important;
+    border-radius: 10px !important;
+    color: #d6f0ff !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+    backdrop-filter: blur(12px);
+  }
+  .leaflet-popup-tip-container .leaflet-popup-tip {
+    background: rgba(4, 18, 44, 0.97) !important;
+  }
+  .leaflet-popup-content {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 0.82rem !important;
+    line-height: 1.6 !important;
+    margin: 10px 14px !important;
+  }
+  .leaflet-popup-content .popup-type {
+    font-weight: 700;
+    color: #00e5ff;
+    font-size: 0.88rem;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .leaflet-popup-content .popup-loc { color: #6a9bbf; }
+  .leaflet-popup-content .popup-time { color: #2e5470; font-size: 0.73rem; }
+  .leaflet-popup-close-button {
+    color: #3d6b84 !important;
+    font-size: 16px !important;
+    top: 6px !important; right: 8px !important;
+  }
+  .leaflet-popup-close-button:hover { color: #00e5ff !important; }
+
+  /* ── Custom hazard pin ── */
+  .hazard-pin {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    border: 2px solid rgba(255,255,255,0.25);
+    cursor: pointer;
+    animation: pinPulse 2.2s ease-in-out infinite;
+    transition: transform 0.2s;
+  }
+  .hazard-pin:hover { transform: scale(1.2); }
+  @keyframes pinPulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.12); }
+  }
+
+  /* ── Map controls bar ── */
+  .map-controls {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    align-items: center; margin-bottom: 14px;
+  }
+
+  /* ── Leaflet attribution dark ── */
+  .leaflet-control-attribution {
+    background: rgba(3, 11, 26, 0.8) !important;
+    color: #2e5470 !important;
+    font-size: 0.62rem !important;
+  }
+  .leaflet-control-attribution a { color: #3d6b84 !important; }
+
+  /* ── Legend chips ── */
+  .legend-chips {
+    display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+  }
+  .legend-chip {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 0.78rem; color: var(--txt2);
+  }
+  .legend-dot-pin {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; flex-shrink: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1><span class="accent">Live</span> Hazard Map</h1>
+  <p>Interactive map powered by <strong style="color:var(--cyan)">OpenStreetMap + Leaflet.js</strong> — no API key required.</p>
+</div>
+
+<!-- Controls Bar -->
+<div class="map-controls">
+  <button class="btn btn-outline btn-sm" onclick="centreChennai()">
+    <i class="fas fa-crosshairs"></i> Chennai
+  </button>
+  <button class="btn btn-outline btn-sm" onclick="centreIndia()">
+    <i class="fas fa-map"></i> India View
+  </button>
+  <button class="btn btn-outline btn-sm" onclick="centreOcean()">
+    <i class="fas fa-water"></i> Indian Ocean
+  </button>
+  <button class="btn btn-outline btn-sm" onclick="refreshMarkers()">
+    <i class="fas fa-arrows-rotate"></i> Refresh Markers
+  </button>
+  <span style="font-size:0.73rem;color:var(--txt3);margin-left:auto;align-self:center">
+    <i class="fas fa-hand-pointer"></i> &nbsp;Scroll to zoom &nbsp;·&nbsp; Drag to explore
+  </span>
+</div>
+
+<!-- Map Card -->
+<div class="glass-card" style="margin-bottom:18px;overflow:hidden">
+  <div class="card-header">
+    <h2><i class="fas fa-map-marked-alt"></i> Interactive Ocean Hazard Map</h2>
+    <span style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--txt3)">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--teal);
+        display:inline-block;animation:blink 1.4s ease-in-out infinite"></span>
+      Live · OpenStreetMap
+    </span>
+  </div>
+  <!-- Map renders here -->
+  <div id="leafletMap"></div>
+</div>
+
+<!-- Legend -->
+<div class="glass-card">
+  <div class="card-header">
+    <h2><i class="fas fa-circle-info"></i> Marker Legend</h2>
+  </div>
+  <div class="card-body">
+    <div class="legend-chips">
+      <div class="legend-chip">
+        <div class="legend-dot-pin" style="background:rgba(255,56,96,0.25);box-shadow:0 0 8px #ff3860">🛢</div>
+        Oil Spill
+      </div>
+      <div class="legend-chip">
+        <div class="legend-dot-pin" style="background:rgba(0,229,255,0.2);box-shadow:0 0 8px #00e5ff">💧</div>
+        Flood
+      </div>
+      <div class="legend-chip">
+        <div class="legend-dot-pin" style="background:rgba(255,140,0,0.2);box-shadow:0 0 8px #ff8c00">🌀</div>
+        Cyclone
+      </div>
+      <div class="legend-chip">
+        <div class="legend-dot-pin" style="background:rgba(255,230,0,0.15);box-shadow:0 0 8px #ffe600">🗑</div>
+        Pollution
+      </div>
+      <div class="legend-chip">
+        <div class="legend-dot-pin" style="background:rgba(255,56,96,0.2);box-shadow:0 0 8px #ff3860">🌊</div>
+        Tsunami
+      </div>
+      <div class="legend-chip">
+        <div class="legend-dot-pin" style="background:rgba(0,255,200,0.15);box-shadow:0 0 8px #00ffc8">⚠</div>
+        Other
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Leaflet JS — must load AFTER the map div exists -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

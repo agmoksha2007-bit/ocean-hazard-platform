@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Ocean Hazard Platform{% endblock %}
+{% block page_title %}USER DASHBOARD{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Welcome back, <span class="accent">{{ session.name }}</span></h1>
+  <p>Here's the live overview of ocean hazard activity in your region.</p>
+</div>
+
+<!-- Alert Banner -->
+<div class="alert-banner" id="alertBanner">
+  <i class="fas fa-exclamation-triangle"></i>
+  <div class="alert-txt">
+    <strong>⚠ ACTIVE ALERT — Flood Warning Issued for Ennore</strong>
+    <p>Authority alert active. Coastal communities please take precautions and stay updated.</p>
+  </div>
+  <button class="btn-dismiss" id="dismissAlert">Dismiss</button>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card s-cyan">
+    <div class="stat-top">
+      <div class="stat-label">Users Online</div>
+      <div class="stat-icon"><i class="fas fa-users"></i></div>
+    </div>
+    <div class="stat-value">{{ users_online }}</div>
+    <div class="stat-sub">Active right now</div>
+  </div>
+  <div class="stat-card s-teal">
+    <div class="stat-top">
+      <div class="stat-label">Reports Today</div>
+      <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+    </div>
+    <div class="stat-value">{{ total_reports }}</div>
+    <div class="stat-sub">Total submitted</div>
+  </div>
+  <div class="stat-card s-red">
+    <div class="stat-top">
+      <div class="stat-label">Active Hazards</div>
+      <div class="stat-icon"><i class="fas fa-triangle-exclamation"></i></div>
+    </div>
+    <div class="stat-value">{{ active_hazards }}</div>
+    <div class="stat-sub">Require attention</div>
+  </div>
+  <div class="stat-card s-orange">
+    <div class="stat-top">
+      <div class="stat-label">Authority Alerts</div>
+      <div class="stat-icon"><i class="fas fa-bell"></i></div>
+    </div>
+    <div class="stat-value">{{ total_alerts }}</div>
+    <div class="stat-sub">Issued today</div>
+  </div>
+</div>
+
+<!-- Latest Reports -->
+<div class="glass-card">
+  <div class="card-header">
+    <h2><i class="fas fa-list-ul"></i> Latest Hazard Reports</h2>
+    <a href="{{ url_for('community_reports') }}" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  <div class="card-body">
+    {% if reports %}
+      {% for r in reports %}
+      <div class="report-card">
+        <div class="report-card-icon
+          {% if r.type == 'Oil Spill' %}rci-red
+          {% elif r.type == 'Flood' %}rci-orange
+          {% elif r.type == 'Cyclone' %}rci-yellow
+          {% else %}rci-cyan{% endif %}">
+          <i class="fas
+            {% if r.type == 'Oil Spill' %}fa-oil-can
+            {% elif r.type == 'Flood' %}fa-water
+            {% elif r.type == 'Cyclone' %}fa-wind
+            {% else %}fa-trash{% endif %}"></i>
+        </div>
+        <div class="report-card-body">
+          <div class="report-card-title">{{ r.type }}</div>
+          <div class="report-card-loc"><i class="fas fa-map-pin"></i> {{ r.location }}</div>
+          <div class="report-card-time">{{ r.date }} · {{ r.time }}</div>
+        </div>
+        <span class="badge
+          {% if r.status == 'Active' %}badge-active
+          {% elif r.status == 'Warning' %}badge-warn
+          {% else %}badge-ok{% endif %}">{{ r.status }}</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:var(--txt3);font-size:0.83rem;text-align:center;padding:20px 0">No reports yet. <a href="{{ url_for('report_hazard') }}" style="color:var(--cyan)">Report a hazard</a></p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;">
+  <a href="{{ url_for('report_hazard') }}" class="btn btn-primary" style="justify-content:center">
+    <i class="fas fa-triangle-exclamation"></i> Report Hazard
+  </a>
+  <a href="{{ url_for('live_map') }}" class="btn btn-outline" style="justify-content:center">
+    <i class="fas fa-map-marked-alt"></i> Live Map
+  </a>
+  <a href="{{ url_for('upload_image') }}" class="btn btn-outline" style="justify-content:center">
+    <i class="fas fa-image"></i> Upload Image
+  </a>
+</div>
+{% endblock %}

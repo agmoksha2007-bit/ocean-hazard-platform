@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}Report Hazard — Ocean Hazard Platform{% endblock %}
+{% block page_title %}REPORT HAZARD{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  #pickerMap {
+    width: 100%; height: 280px;
+    border-radius: 9px; z-index: 1;
+    background: #e8eef4;
+    border: 2px solid var(--border);
+    transition: border-color 0.25s;
+    cursor: crosshair;
+  }
+  #pickerMap.pinned { border-color: var(--teal); }
+
+  .map-pick-hint {
+    font-size: 0.76rem; color: var(--txt2);
+    margin-bottom: 7px; display: flex; align-items: center; gap: 7px;
+  }
+  .coords-display {
+    margin-top: 8px; font-size: 0.75rem;
+    color: var(--teal); display: none;
+    background: rgba(0,255,200,0.07);
+    border: 1px solid rgba(0,255,200,0.2);
+    border-radius: 8px; padding: 7px 12px;
+  }
+  .coords-display.visible { display: block; }
+
+  /* Leaflet popup minimal dark */
+  .leaflet-popup-content-wrapper {
+    background: rgba(4,18,44,0.97) !important;
+    border: 1px solid rgba(0,229,255,0.25) !important;
+    border-radius: 8px !important;
+    color: #d6f0ff !important;
+  }
+  .leaflet-popup-tip { background: rgba(4,18,44,0.97) !important; }
+  .leaflet-popup-content { font-size: 0.78rem !important; font-family: 'Inter',sans-serif !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Report a <span class="accent">Hazard</span></h1>
+  <p>Fill in the details and drop a pin on the map to mark the exact hazard location.</p>
+</div>
+
+<div class="glass-card" style="max-width:720px">
+  <div class="card-header">
+    <h2><i class="fas fa-triangle-exclamation"></i> Hazard Report Form</h2>
+  </div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('submit_report') }}" enctype="multipart/form-data" id="reportForm">
+
+      <!-- Hidden lat/lng fields populated by map click -->
+      <input type="hidden" name="lat" id="latField" value=""/>
+      <input type="hidden" name="lng" id="lngField" value=""/>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Hazard Type</label>
+          <select name="hazard_type" class="form-control" required>
+            <option value="" disabled selected>Select hazard type…</option>
+            <option value="Oil Spill">🛢 Oil Spill</option>
+            <option value="Flood">💧 Flood</option>
+            <option value="Cyclone">🌀 Cyclone</option>
+            <option value="Pollution">🗑 Pollution</option>
+            <option value="Tsunami">🌊 Tsunami</option>
+            <option value="Storm Surge">⛈ Storm Surge</option>
+            <option value="Rogue Wave">〰 Rogue Wave</option>
+            <option value="Other">⚠ Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Time of Incident</label>
+          <input type="time" name="time" class="form-control"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Location Name</label>
+        <input type="text" name="location" id="locationName" class="form-control"
+          placeholder="e.g. Chennai Coast, Marina Beach…" required/>
+      </div>
+
+      <!-- Map picker -->
+      <div class="form-group">
+        <label>📍 Pin Exact Location on Map <span style="color:var(--txt3);font-weight:400">(click anywhere on the map)</span></label>
+        <div class="map-pick-hint">
+          <i class="fas fa-hand-pointer" style="color:var(--cyan)"></i>
+          Click on the map to drop a hazard marker. Drag the marker to adjust the position.
+        </div>
+        <div id="pickerMap"></div>
+        <div class="coords-display" id="coordsDisplay">
+          <i class="fas fa-location-dot"></i>
+          Pinned at: <strong id="coordText">—</strong>
+          <span style="color:var(--txt3);margin-left:8px;font-size:0.7rem">(drag marker to adjust)</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" class="form-control"
+          placeholder="Describe what you observed in detail…" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Upload Image <span style="color:var(--txt3);font-weight:400">(optional)</span></label>
+        <input type="file" name="image" class="form-control"
+          accept="image/*" capture="environment"/>
+        <span style="font-size:0.7rem;color:var(--txt3);margin-top:5px;display:block">
+          JPG, PNG, WEBP · Max 16MB · Camera supported on mobile
+        </span>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap">
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          <i class="fas fa-paper-plane"></i> Submit Report
+        </button>
+        <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline">
+          <i class="fas fa-xmark"></i> Cancel
+        </a>
+      </div>
+
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  // ── Initialise picker map ──────────────────────────────────────
+  const pickerMap = L.map('pickerMap', {
+    center: [13.0827, 80.2707],   // Chennai
+    zoom: 8,
+    zoomControl: true,
+    scrollWheelZoom: false,
+  });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap contributors © CARTO',
+    subdomains: 'abcd',
+    maxZoom: 19,
+  }).addTo(pickerMap);
+
+  // ── Draggable pin marker ───────────────────────────────────────
+  let pin = null;
+
+  const pinIcon = L.divIcon({
+    className: '',
+    html: `<div style="
+      width:36px;height:36px;border-radius:50%;
+      background:#ff3860;box-shadow:0 0 16px #ff386080;
+      display:flex;align-items:center;justify-content:center;
+      font-size:18px;border:2px solid rgba(255,255,255,0.4);
+      cursor:grab;">📍</div>`,
+    iconSize:    [36, 36],
+    iconAnchor:  [18, 36],
+    popupAnchor: [0, -38],
+  });
+
+  function setPin(lat, lng) {
+    lat = parseFloat(lat.toFixed(6));
+    lng = parseFloat(lng.toFixed(6));
+
+    if (!pin) {
+      pin = L.marker([lat, lng], { icon: pinIcon, draggable: true }).addTo(pickerMap);
+      pin.bindPopup('<b>Hazard Location</b><br>Drag to adjust').openPopup();
+
+      pin.on('dragend', function () {
+        const pos = pin.getLatLng();
+        updateCoords(pos.lat, pos.lng);
+      });
+    } else {
+      pin.setLatLng([lat, lng]);
+    }
+
+    updateCoords(lat, lng);
+    document.getElementById('pickerMap').classList.add('pinned');
+  }
+
+  function updateCoords(lat, lng) {
+    document.getElementById('latField').value  = lat;
+    document.getElementById('lngField').value  = lng;
+    document.getElementById('coordText').textContent = lat + ', ' + lng;
+    document.getElementById('coordsDisplay').classList.add('visible');
+  }
+
+  // ── Click on map to drop pin ───────────────────────────────────
+  pickerMap.on('click', function (e) {
+    setPin(e.latlng.lat, e.latlng.lng);
+  });
+
+  // ── Auto-fill location name from click (reverse geocode hint) ──
+  pickerMap.on('click', function (e) {
+    const locField = document.getElementById('locationName');
+    if (!locField.value) {
+      locField.value = e.latlng.lat.toFixed(4) + ', ' + e.latlng.lng.toFixed(4);
+    }
+  });
+
+  // ── Validate lat/lng before submit ────────────────────────────
+  document.getElementById('reportForm').addEventListener('submit', function (e) {
+    const lat = document.getElementById('latField').value;
+    const lng = document.getElementById('lngField').value;
+    if (!lat || !lng) {
+      e.preventDefault();
+      alert('⚠ Please click on the map to pin the hazard location before submitting.');
+    }
+  });
+})();
+</script>
+{% endblock %}

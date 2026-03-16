@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ocean Hazard Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar-w:   230px;
+      --bg:          #050f1c;
+      --bg2:         #081828;
+      --card-bg:     rgba(8, 28, 55, 0.70);
+      --border:      rgba(0, 200, 255, 0.14);
+      --cyan:        #00e5ff;
+      --teal:        #00ffc8;
+      --red:         #ff3860;
+      --orange:      #ff8c00;
+      --yellow:      #ffe600;
+      --txt:         #d6f0ff;
+      --txt2:        #6a9bbf;
+      --txt3:        #2e5470;
+      --radius:      14px;
+      --ease:        0.26s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── ANIMATED BG ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 15% 50%, rgba(0,119,255,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 20%, rgba(0,229,255,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 90%, rgba(0,255,200,0.04) 0%, transparent 50%);
+    }
+
+    /* ─────────────────────────────────────
+       SIDEBAR
+    ───────────────────────────────────── */
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0;
+      width: var(--sidebar-w);
+      height: 100%;
+      background: rgba(4, 14, 30, 0.95);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      padding-top: 0;
+    }
+
+    /* Logo area */
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 22px 18px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), #0077ff);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: #fff;
+      box-shadow: 0 0 22px rgba(0,229,255,0.5);
+      animation: glowPulse 3s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes glowPulse {
+      0%,100% { box-shadow: 0 0 18px rgba(0,229,255,0.45); }
+      50%      { box-shadow: 0 0 34px rgba(0,229,255,0.75); }
+    }
+    .brand-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--cyan);
+    }
+    .brand-name span {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 400;
+      color: var(--txt2);
+      margin-top: 2px;
+    }
+
+    /* Nav links */
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 0;
+    }
+    .sidebar-nav::-webkit-scrollbar { width: 3px; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(0,180,255,0.2); border-radius: 10px; }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 18px;
+      color: var(--txt2);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+      transition: all var(--ease);
+      position: relative;
+    }
+    .sidebar-nav a i {
+      width: 17px;
+      text-align: center;
+      font-size: 0.88rem;
+    }
+    .sidebar-nav a:hover {
+      color: var(--txt);
+      background: rgba(0,229,255,0.06);
+      border-left-color: rgba(0,229,255,0.3);
+    }
+    .sidebar-nav a.active {
+      color: var(--cyan);
+      background: rgba(0,229,255,0.09);
+      border-left-color: var(--cyan);
+    }
+    .sidebar-nav a.active i {
+      text-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Sidebar footer status */
+    .sidebar-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .online-dot {
+      width: 8px; height: 8px;
+      background: var(--teal);
+      border-radius: 50%;
+      animation: blink 1.5s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes blink {
+      0%,100%{ opacity:1; box-shadow: 0 0 6px var(--teal); }
+      50%{ opacity:0.35; }
+    }
+    .sidebar-footer-txt {
+      font-size: 0.72rem;
+      color: var(--txt2);
+      line-height: 1.4;
+    }
+    .sidebar-footer-txt strong {
+      color: var(--teal);
+      display: block;
+      font-size: 0.76rem;
+    }
+
+    /* ─────────────────────────────────────
+       MAIN AREA
+    ───────────────────────────────────── */
+    .main {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top header bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 28px;
+      height: 62px;
+      background: rgba(5, 15, 30, 0.88);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+    }
+    .topbar-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+    }
+    .topbar-sub {
+      font-size: 0.72rem;
+      color: var(--txt2);
+      margin-top: 2px;
+    }
+    .topbar-spacer { flex: 1; }
+    .topbar-live {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(0,255,200,0.07);
+      border: 1px solid rgba(0,255,200,0.2);
+      border-radius: 20px;
+      padding: 5px 13px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--teal);
+    }
+    .topbar-live .dot {
+      width: 6px; height: 6px;
+      background: var(--teal);
+      border-radius: 50%;
+      animation: blink 1.2s ease-in-out infinite;
+    }
+    .topbar-time {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      color: var(--txt2);
+      letter-spacing: 0.08em;
+    }
+    .topbar-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      color: var(--txt2);
+      cursor: pointer;
+      transition: all var(--ease);
+      position: relative;
+    }
+    .topbar-icon:hover { color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,229,255,0.2); }
+    .topbar-icon .badge {
+      position: absolute; top: 4px; right: 4px;
+      width: 7px; height: 7px;
+      background: var(--red);
+      border-radius: 50%;
+      border: 1.5px solid var(--bg);
+    }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #0077ff, var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(0,119,255,0.4);
+      flex-shrink: 0;
+    }
+
+    /* Page padding */
+    .content {
+      padding: 26px 28px 36px;
+      flex: 1;
+    }
+
+    /* Page heading */
+    .page-head { margin-bottom: 24px; }
+    .page-head h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--txt);
+      letter-spacing: -0.01em;
+    }
+    .page-head h1 span {
+      background: linear-gradient(90deg, var(--cyan), var(--teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .page-head p {
+      font-size: 0.85rem;
+      color: var(--txt2);
+      margin-top: 5px;
+    }
+
+    /* ─────────────────────────────────────
+       ALERT BANNER
+    ───────────────────────────────────── */
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, rgba(255,56,96,0.14), rgba(255,140,0,0.07));
+      border: 1px solid rgba(255,56,96,0.28);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      margin-bottom: 24px;
+      animation: alertPulse 3s ease-in-out infinite;
+    }
+    @keyframes alertPulse {
+      0%,100%{ border-color: rgba(255,56,96,0.28); }
+      50%{ border-color: rgba(255,56,96,0.6); box-shadow: 0 0 18px rgba(255,56,96,0.12); }
+    }
+    .alert-banner-icon {
+      font-size: 1.1rem;
+      color: var(--red);
+      animation: shake 2.5s ease-in-out infinite;
+    }
+    @keyframes shake {
+      0%,100%{transform:rotate(0);}
+      20%{transform:rotate(-8deg);}
+      40%{transform:rotate(8deg);}
+      60%{transform:rotate(-4deg);}
+      80%{transform:rotate(4deg);}
+    }
+    .alert-banner-txt { flex: 1; }
+    .alert-banner-txt strong { font-size: 0.82rem; color: var(--red); }
+    .alert-banner-txt p { font-size: 0.74rem; color: var(--txt2); margin-top: 2px; }
+    .btn-close-alert {
+      background: rgba(255,56,96,0.1);
+      border: 1px solid rgba(255,56,96,0.3);
+      color: var(--red);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+    .btn-close-alert:hover { background: rgba(255,56,96,0.22); }
+
+    /* ─────────────────────────────────────
+       STAT CARDS
+    ───────────────────────────────────── */
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 36px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+      transition: all var(--ease);
+      cursor: default;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0,229,255,0.3);
+      box-shadow: 0 0 28px rgba(0,229,255,0.1), 0 8px 36px rgba(0,0,0,0.5);
+    }
+    /* top accent line */
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--c-grad);
+    }
+    .card.c-cyan   { --c-grad: linear-gradient(90deg, #0077ff, var(--cyan)); }
+    .card.c-teal   { --c-grad: linear-gradient(90deg, #00a8ff, var(--teal)); }
+    .card.c-red    { --c-grad: linear-gradient(90deg, var(--red), var(--orange)); }
+    .card.c-orange { --c-grad: linear-gradient(90deg, var(--orange), var(--yellow)); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .card h3 {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--txt2);
+    }
+    .card-ico {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .card.c-cyan   .card-ico { background: rgba(0,229,255,0.12); color: var(--cyan); }
+    .card.c-teal   .card-ico { background: rgba(0,255,200,0.12); color: var(--teal); }
+    .card.c-red    .card-ico { background: rgba(255,56,96,0.12);  color: var(--red); }
+    .card.c-orange .card-ico { background: rgba(255,140,0,0.12);  color: var(--orange); }
+
+    .card p {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .card.c-cyan   p { color: var(--cyan); }
+    .card.c-teal   p { color: var(--teal); }
+    .card.c-red    p { color: var(--red); }
+    .card.c-orange p { color: var(--orange); }
+
+    .card-sub {
+      font-size: 0.7rem;
+      color: var(--txt3);
+      margin-top: 7px;
+    }
+
+    /* ─────────────────────────────────────
+       LATEST REPORTS
+    ───────────────────────────────────── */
+    .latest {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 36px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+    .latest-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .latest-header h2 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--txt);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .latest-header h2 i { color: var(--cyan); }
+    .btn-view-all {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--cyan);
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.22);
+      border-radius: 8px;
+      padding: 5px 14px;
+      cursor: pointer;
+      transition: all var(--ease);
+      text-decoration: none;
+    }
+    .btn-view-all:hover { background: rgba(0,229,255,0.16); }
+
+    /* report rows */
+    .report-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 22px;
+      border-bottom: 1px solid rgba(0,100,180,0.1);
+      transition: background var(--ease);
+      cursor: pointer;
+    }
+    .report-item:hover { background: rgba(0,229,255,0.04); }
+    .report-item:last-child { border-bottom: none; }
+
+    .report-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .r-red    { background: rgba(255,56,96,0.12);  color: var(--red); }
+    .r-orange { background: rgba(255,140,0,0.12);  color: var(--orange); }
+    .r-yellow { background: rgba(255,230,0,0.1);   color: var(--yellow); }
+
+    .report-body { flex: 1; }
+    .report-title {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    .report-loc {
+      font-size: 0.72rem;
+      color: var(--txt2);
+      margin-top: 3px;
+    }
+    .report-loc i { font-size: 0.65rem; margin-right: 3px; }
+
+    .report-time {
+      font-size: 0.7rem;
+      color: var(--txt3);
+      font-family: 'Orbitron', sans-serif;
+      white-space: nowrap;
+    }
+
+    .report-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge-high { background: rgba(255,56,96,0.15); color: var(--red); }
+    .badge-med  { background: rgba(255,140,0,0.13); color: var(--orange); }
+    .badge-low  { background: rgba(255,230,0,0.1);  color: var(--yellow); }
+
+    /* ─────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────── */
+    .footer {
+      text-align: center;
+      padding: 14px 28px;
+      font-size: 0.7rem;
+      color: var(--txt3);
+      border-top: 1px solid var(--border);
+      background: rgba(4,14,30,0.6);
+    }
+
+    /* ─────────────────────────────────────
+       SCROLLBAR
+    ───────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,180,255,0.2); border-radius: 10px; }
+
+    /* ─────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .card-container { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { transform: translateX(-230px); }
+      .main { margin-left: 0; }
+      .card-container { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .card-container { grid-template-columns: 1fr; }
+      .content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fas fa-water"></i></div>
+      <div class="brand-name">
+        Ocean Hazard
+        <span>Monitoring Platform</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="active"><i class="fas fa-chart-pie"></i> Dashboard</a>
+      <a href="#"><i class="fas fa-triangle-exclamation"></i> Report Hazard</a>
+      <a href="#"><i class="fas fa-map-marked-alt"></i> Live Map</a>
+      <a href="#"><i class="fas fa-image"></i> Upload Image</a>
+      <a href="#"><i class="fas fa-users"></i> Community Reports</a>
+      <a href="#"><i class="fas fa-bell"></i> Authority Alerts</a>
+      <a href="#"><i class="fas fa-headset"></i> Support Request</a>
+      <a href="#"><i class="fas fa-clock-rotate-left"></i> Hazard History</a>
+      <a href="#"><i class="fas fa-shield-halved"></i> Safety Tips</a>
+      <a href="#"><i class="fas fa-gear"></i> Settings</a>
+      <a href="#"><i class="fas fa-hands-helping"></i> Assist</a>
+      <a href="#"><i class="fas fa-circle-question"></i> Help</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="online-dot"></div>
+      <div class="sidebar-footer-txt">
+        <strong>All Systems Online</strong>
+        Last synced: just now
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <div class="main">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">DASHBOARD</div>
+        <div class="topbar-sub">Ocean Hazard Monitoring Platform</div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-live"><div class="dot"></div>LIVE</div>
+      <div class="topbar-time" id="clock">--:--:--</div>
+      <div class="topbar-icon" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <div class="badge"></div>
+      </div>
+      <div class="topbar-icon" title="Refresh"><i class="fas fa-arrows-rotate" id="syncIcon"></i></div>
+      <div class="avatar" title="Profile">U</div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="content">
+
+      <!-- Page heading -->
+      <div class="page-head">
+        <h1>Welcome to <span>Ocean Hazard</span> Platform</h1>
+        <p>Real-time monitoring and reporting of ocean hazards in your region.</p>
+      </div>
+
+      <!-- Alert Banner -->
+      <div class="alert-banner" id="alertBanner">
+        <div class="alert-banner-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="alert-banner-txt">
+          <strong>⚠ ACTIVE ALERT — Flood Warning issued for Ennore</strong>
+          <p>Authority alert active. Coastal communities advised to take precautions. Stay tuned for updates.</p>
+        </div>
+        <button class="btn-close-alert" onclick="document.getElementById('alertBanner').style.display='none'">Dismiss</button>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="card-container">
+
+        <div class="card c-cyan">
+          <div class="card-top">
+            <h3>Users Online</h3>
+            <div class="card-ico"><i class="fas fa-users"></i></div>
+          </div>
+          <p>5</p>
+          <div class="card-sub">Active right now</div>
+        </div>
+
+        <div class="card c-teal">
+          <div class="card-top">
+            <h3>Reports Today</h3>
+            <div class="card-ico"><i class="fas fa-file-alt"></i></div>
+          </div>
+          <p>8</p>
+          <div class="card-sub">+3 from yesterday</div>
+        </div>
+
+        <div class="card c-red">
+          <div class="card-top">
+            <h3>Active Hazards</h3>
+            <div class="card-ico"><i class="fas fa-triangle-exclamation"></i></div>
+          </div>
+          <p>3</p>
+          <div class="card-sub">2 High · 1 Medium</div>
+        </div>
+
+        <div class="card c-orange">
+          <div class="card-top">
+            <h3>Authority Alerts</h3>
+            <div class="card-ico"><i class="fas fa-bell"></i></div>
+          </div>
+          <p>2</p>
+          <div class="card-sub">Issued today</div>
+        </div>
+
+      </div><!-- /card-container -->
+
+      <!-- Latest Reports -->
+      <div class="latest">
+        <div class="latest-header">
+          <h2><i class="fas fa-list-ul"></i> Latest Reports</h2>
+          <a href="#" class="btn-view-all">View All</a>
+        </div>
+
+        <div class="report-item">
+          <div class="report-icon r-red"><i class="fas fa-oil-can"></i></div>
+          <div class="report-body">
+            <div class="report-title">Oil Spill</div>
+            <div class="report-loc"><i class="fas fa-map-pin"></i> Chennai Coast</div>
+          </div>
+          <div class="report-time">10:30 AM</div>
+          <span class="report-badge badge-high">HIGH</span>
+        </div>
+
+        <div class="report-item">
+          <div class="report-icon r-orange"><i class="fas fa-trash"></i></div>
+          <div class="report-body">
+            <div class="report-title">Plastic Pollution</div>
+            <div class="report-loc"><i class="fas fa-map-pin"></i> Marina Beach</div>
+          </div>
+          <div class="report-time">11:15 AM</div>
+          <span class="report-badge badge-med">MED</span>
+        </div>
+
+        <div class="report-item">
+          <div class="report-icon r-yellow"><i class="fas fa-water"></i></div>
+          <div class="report-body">
+            <div class="report-title">Flood Warning</div>
+            <div class="report-loc"><i class="fas fa-map-pin"></i> Ennore</div>
+          </div>
+          <div class="report-time">12:00 PM</div>
+          <span class="report-badge badge-low">WATCH</span>
+        </div>
+
+      </div><!-- /latest -->
+
+    </div><!-- /content -->
+
+    <div class="footer">
+      Ocean Hazard Monitoring Platform &nbsp;|&nbsp; Real-time data · Community-powered reports
+    </div>
+
+  </div><!-- /main -->
+
+  <script>
+    /* Live Clock */
+    function tick() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toTimeString().slice(0,8);
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    /* Sidebar active link */
+    document.querySelectorAll('.sidebar-nav a').forEach(link => {
+      link.addEventListener('click', function() {
+        document.querySelectorAll('.sidebar-nav a').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    /* Refresh spin */
+    document.querySelector('[title="Refresh"]').addEventListener('click', () => {
+      const icon = document.getElementById('syncIcon');
+      icon.style.transition = 'transform 0.6s ease';
+      icon.style.transform = 'rotate(360deg)';
+      setTimeout(() => { icon.style.transition = ''; icon.style.transform = ''; }, 700);
+    });
+  </script>
+
+</body>
+</html>

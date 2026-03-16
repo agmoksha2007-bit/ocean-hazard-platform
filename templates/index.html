@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — Ocean Hazard Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}"/>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <!-- Logo -->
+      <div class="login-logo">
+        <div class="login-logo-icon"><i class="fas fa-water"></i></div>
+        <h1>OCEAN HAZARD</h1>
+        <p>Integrated Monitoring &amp; Reporting Platform</p>
+      </div>
+
+      <!-- Error -->
+      {% if error %}
+      <div class="error-msg">
+        <i class="fas fa-circle-exclamation"></i> {{ error }}
+      </div>
+      {% endif %}
+
+      <!-- Role tabs -->
+      <div class="role-tabs">
+        <div class="role-tab active" id="tab-user" onclick="selectRole('user')">
+          <i class="fas fa-user"></i>
+          <span>User</span>
+        </div>
+        <div class="role-tab" id="tab-authority" onclick="selectRole('authority')">
+          <i class="fas fa-shield-halved"></i>
+          <span>Authority</span>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Username</label>
+          <div class="form-input-wrap">
+            <i class="fas fa-user"></i>
+            <input class="form-input" type="text" name="username" id="usernameField"
+              placeholder="Enter your username" required autocomplete="username"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <div class="form-input-wrap">
+            <i class="fas fa-lock"></i>
+            <input class="form-input" type="password" name="password" id="passwordField"
+              placeholder="Enter your password" required autocomplete="current-password"/>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">
+          <i class="fas fa-right-to-bracket"></i> &nbsp; Sign In
+        </button>
+      </form>
+
+      <!-- Demo hint -->
+      <div class="demo-hint">
+        <p><i class="fas fa-info-circle"></i> &nbsp; Demo Credentials</p>
+        <code>User: user / user123</code>
+        <code>Authority: authority / auth123</code>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CREDS = {
+      user:      { username: 'user',      password: 'user123'  },
+      authority: { username: 'authority', password: 'auth123'  },
+    };
+
+    function selectRole(role) {
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + role).classList.add('active');
+      document.getElementById('usernameField').value = CREDS[role].username;
+      document.getElementById('passwordField').value = CREDS[role].password;
+    }
+
+    // Pre-fill user credentials on page load
+    window.addEventListener('DOMContentLoaded', () => selectRole('user'));
+  </script>
+</body>
+</html>

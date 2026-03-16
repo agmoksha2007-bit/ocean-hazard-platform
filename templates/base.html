@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Ocean Hazard Platform{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<!-- Hidden meta: current user role (used by firebase-client.js) -->
+<div id="user-role-meta" data-role="{{ session.get('role', '') }}" style="display:none"></div>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════ -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="fas fa-water"></i></div>
+    <div class="brand-name">Ocean Hazard<span>Monitoring Platform</span></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <!-- Dashboard — role-aware -->
+    {% if session.role == 'authority' %}
+    <a href="{{ url_for('authority_dashboard') }}" {% if request.endpoint == 'authority_dashboard' %}class="active"{% endif %}>
+      <i class="fas fa-chart-pie"></i> Dashboard
+    </a>
+    {% else %}
+    <a href="{{ url_for('user_dashboard') }}" {% if request.endpoint == 'user_dashboard' %}class="active"{% endif %}>
+      <i class="fas fa-chart-pie"></i> Dashboard
+    </a>
+    {% endif %}
+
+    <!-- All pages — visible to every role -->
+    <a href="{{ url_for('report_hazard') }}" {% if request.endpoint == 'report_hazard' %}class="active"{% endif %}>
+      <i class="fas fa-triangle-exclamation"></i> Report Hazard
+    </a>
+    <a href="{{ url_for('live_map') }}" {% if request.endpoint == 'live_map' %}class="active"{% endif %}>
+      <i class="fas fa-map-marked-alt"></i> Live Map
+    </a>
+    <a href="{{ url_for('upload_image') }}" {% if request.endpoint == 'upload_image' %}class="active"{% endif %}>
+      <i class="fas fa-image"></i> Upload Image
+    </a>
+    <a href="{{ url_for('community_reports') }}" {% if request.endpoint == 'community_reports' %}class="active"{% endif %}>
+      <i class="fas fa-users"></i> Community Reports
+    </a>
+    <a href="{{ url_for('alerts_page') }}" {% if request.endpoint == 'alerts_page' %}class="active"{% endif %}>
+      <i class="fas fa-bell"></i> Authority Alerts
+    </a>
+    <a href="{{ url_for('support') }}" {% if request.endpoint == 'support' %}class="active"{% endif %}>
+      <i class="fas fa-headset"></i> Support Request
+    </a>
+    <a href="{{ url_for('hazard_history') }}" {% if request.endpoint == 'hazard_history' %}class="active"{% endif %}>
+      <i class="fas fa-clock-rotate-left"></i> Hazard History
+    </a>
+    <a href="{{ url_for('safety_tips') }}" {% if request.endpoint == 'safety_tips' %}class="active"{% endif %}>
+      <i class="fas fa-shield-halved"></i> Safety Tips
+    </a>
+    <a href="{{ url_for('settings') }}" {% if request.endpoint == 'settings' %}class="active"{% endif %}>
+      <i class="fas fa-gear"></i> Settings
+    </a>
+    <a href="{{ url_for('assist') }}" {% if request.endpoint == 'assist' %}class="active"{% endif %}>
+      <i class="fas fa-hands-helping"></i> Assist
+    </a>
+    <a href="{{ url_for('help_page') }}" {% if request.endpoint == 'help_page' %}class="active"{% endif %}>
+      <i class="fas fa-circle-question"></i> Help
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="online-dot"></div>
+    <div class="sidebar-footer-txt">
+      <strong>{{ session.name }}</strong>
+      Role: {{ session.role | capitalize }}
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══════════════════════════════════════════ -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-info">
+      <div class="topbar-title">{% block page_title %}DASHBOARD{% endblock %}</div>
+      <div class="topbar-sub">Ocean Hazard Monitoring Platform</div>
+    </div>
+    <div class="topbar-live"><div class="dot"></div>LIVE</div>
+    <div class="topbar-clock" id="clock">--:--:--</div>
+    <a class="topbar-btn" href="{{ url_for('alerts_page') }}" title="Alerts">
+      <i class="fas fa-bell"></i>
+      <div class="badge-dot"></div>
+    </a>
+    <div class="topbar-btn" id="refreshBtn" title="Refresh">
+      <i class="fas fa-arrows-rotate"></i>
+    </div>
+    <a class="topbar-btn" href="{{ url_for('logout') }}" title="Logout">
+      <i class="fas fa-right-from-bracket"></i>
+    </a>
+    <div class="avatar" title="{{ session.name }}">
+      {{ session.name[0] | upper }}
+    </div>
+  </div>
+
+  <!-- Page content -->
+  <div class="content">
+    {% block content %}{% endblock %}
+  </div>
+
+  <div class="footer">
+    Ocean Hazard Monitoring Platform &nbsp;|&nbsp; Real-time data · Community-powered reports
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+
+<!-- Firebase SDK (compat v10) -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="{{ url_for('static', filename='js/firebase-client.js') }}"></script>
+</body>
+</html>

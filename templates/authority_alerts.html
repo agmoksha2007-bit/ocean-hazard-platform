@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Authority Alerts — Ocean Hazard Platform{% endblock %}
+{% block page_title %}AUTHORITY ALERTS{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1><span class="accent">Authority</span> Alerts</h1>
+  <p>Official alerts and warnings issued by authorities — {{ alerts|length }} total.</p>
+</div>
+
+<div class="glass-card">
+  <div class="card-header">
+    <h2><i class="fas fa-bell"></i> Active Alerts</h2>
+    <span style="font-size:0.72rem;color:var(--txt3)">Updated in real-time</span>
+  </div>
+  <div class="card-body">
+    {% if alerts %}
+      {% for a in alerts %}
+      <div class="alert-item">
+        <div class="alert-sev-icon sev-{% if a.severity == 'High' %}high{% elif a.severity == 'Medium' %}medium{% else %}low{% endif %}">
+          <i class="fas fa-{% if a.severity == 'High' %}radiation{% elif a.severity == 'Medium' %}exclamation{% else %}info{% endif %}"></i>
+        </div>
+        <div class="alert-item-body">
+          <div class="alert-item-title">{{ a.title }}</div>
+          <div class="alert-item-msg">{{ a.message }}</div>
+          <div class="alert-item-meta">
+            <i class="fas fa-calendar" style="font-size:0.65rem"></i> {{ a.date }}
+            &nbsp;·&nbsp;
+            <i class="fas fa-clock" style="font-size:0.65rem"></i> {{ a.time }}
+          </div>
+        </div>
+        <span class="badge badge-{% if a.severity == 'High' %}high{% elif a.severity == 'Medium' %}med{% else %}low{% endif %}">
+          {{ a.severity }}
+        </span>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div style="text-align:center;padding:40px;color:var(--txt3)">
+      <i class="fas fa-bell-slash" style="font-size:2rem;display:block;margin-bottom:12px"></i>
+      <p>No alerts at this time. All clear!</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Community Reports — Ocean Hazard Platform{% endblock %}
+{% block page_title %}COMMUNITY REPORTS{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1><span class="accent">Community</span> Reports</h1>
+  <p>All hazard reports submitted by the community — {{ reports|length }} total.</p>
+</div>
+
+<div class="glass-card">
+  <div class="card-header">
+    <h2><i class="fas fa-users"></i> All Submitted Reports</h2>
+    {% if session.role == 'user' %}
+    <a href="{{ url_for('report_hazard') }}" class="btn btn-primary btn-sm">
+      <i class="fas fa-plus"></i> New Report
+    </a>
+    {% endif %}
+  </div>
+  <div class="card-body" style="padding:0 0 4px">
+    {% if reports %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Type</th><th>Location</th><th>Description</th>
+          <th>Reporter</th><th>Date</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reports %}
+        <tr>
+          <td style="color:var(--txt3)">{{ r.id }}</td>
+          <td>
+            <span style="color:var(--txt);font-weight:600">
+              {% if r.type == 'Oil Spill' %}🛢{% elif r.type == 'Flood' %}💧
+              {% elif r.type == 'Cyclone' %}🌀{% elif r.type == 'Pollution' %}🗑
+              {% else %}⚠{% endif %}
+              {{ r.type }}
+            </span>
+          </td>
+          <td><i class="fas fa-map-pin" style="font-size:0.7rem;color:var(--txt3)"></i> {{ r.location }}</td>
+          <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+            {{ r.description }}
+          </td>
+          <td>{{ r.reporter }}</td>
+          <td>{{ r.date }}</td>
+          <td>
+            <span class="badge badge-{% if r.status == 'Active' %}active{% elif r.status == 'Warning' %}warn{% else %}ok{% endif %}">
+              {{ r.status }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:var(--txt3)">
+      <i class="fas fa-inbox" style="font-size:2rem;display:block;margin-bottom:12px"></i>
+      <p>No reports submitted yet.</p>
+      {% if session.role == 'user' %}
+      <a href="{{ url_for('report_hazard') }}" class="btn btn-primary btn-sm" style="margin-top:14px">
+        <i class="fas fa-plus"></i> Be the first to report
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Help — Ocean Hazard Platform{% endblock %}
+{% block page_title %}HELP{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Help <span class="accent">Center</span></h1>
+  <p>Frequently asked questions and guides for using the Ocean Hazard Platform.</p>
+</div>
+
+<div style="max-width:760px">
+  {% set faqs = [
+    ('How do I report a hazard?', 'Click Report Hazard in the sidebar, fill in the hazard type, location, description, and optionally attach an image, then click Submit Report.'),
+    ('Can I upload images as evidence?', 'Yes! Go to Upload Image in the sidebar. You can drag & drop a file or use your device camera to capture a photo directly.'),
+    ('How do I view all submitted reports?', 'Click Community Reports in the sidebar to see all hazard reports submitted by users in your area.'),
+    ('What are Authority Alerts?', 'Authority Alerts are official warnings issued by government or emergency authorities. They appear in the Authority Alerts section and on the User Dashboard.'),
+    ('How does the Live Map work?', 'The Live Map shows hazard locations geographically. It is ready for Google Maps API integration — contact your admin to enable it.'),
+    ('How do I contact support?', 'Click Support Request in the sidebar, fill in the form with your issue, and our team will respond as soon as possible.'),
+    ('What is the difference between User and Authority roles?', 'Users can report hazards, view alerts, and browse community reports. Authorities can see all reports, issue alerts, and manage the platform.'),
+    ('How are reports notified to authorities?', 'Every time a user submits a hazard report, an automatic alert is generated and appears in the Authority Alerts section for the authority to review and act.'),
+  ] %}
+
+  {% for q, a in faqs %}
+  <div class="glass-card" style="margin-bottom:12px" onclick="toggleFaq(this)" style="cursor:pointer">
+    <div style="display:flex;align-items:center;justify-content:space-between;
+      padding:16px 20px;cursor:pointer" onclick="toggleFaq(this.closest('.glass-card'))">
+      <div style="font-size:0.86rem;font-weight:600;color:var(--txt)">
+        <i class="fas fa-circle-question" style="color:var(--cyan);margin-right:9px"></i>{{ q }}
+      </div>
+      <i class="fas fa-chevron-down faq-arrow" style="color:var(--txt3);font-size:0.8rem;transition:0.25s"></i>
+    </div>
+    <div class="faq-body" style="max-height:0;overflow:hidden;transition:max-height 0.3s ease">
+      <div style="padding:0 20px 16px;font-size:0.82rem;color:var(--txt2);line-height:1.7;
+        border-top:1px solid rgba(0,100,180,0.1);">{{ a }}</div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="glass-card" style="margin-top:20px">
+    <div class="card-header"><h2><i class="fas fa-envelope"></i> Still Need Help?</h2></div>
+    <div class="card-body" style="display:flex;align-items:center;gap:16px">
+      <i class="fas fa-headset" style="font-size:2.5rem;color:var(--cyan)"></i>
+      <div>
+        <div style="font-size:0.86rem;font-weight:600;color:var(--txt);margin-bottom:6px">
+          Contact our support team
+        </div>
+        <div style="font-size:0.8rem;color:var(--txt2);margin-bottom:12px">
+          We're here to help with any questions or issues.
+        </div>
+        <a href="{{ url_for('support') }}" class="btn btn-primary btn-sm">
+          <i class="fas fa-paper-plane"></i> Go to Support
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleFaq(card) {
+  const body  = card.querySelector('.faq-body');
+  const arrow = card.querySelector('.faq-arrow');
+  const open  = body.style.maxHeight && body.style.maxHeight !== '0px';
+  // Close all
+  document.querySelectorAll('.faq-body').forEach(b => b.style.maxHeight = '0px');
+  document.querySelectorAll('.faq-arrow').forEach(a => a.style.transform = '');
+  if (!open) {
+    body.style.maxHeight = body.scrollHeight + 'px';
+    arrow.style.transform = 'rotate(180deg)';
+  }
+}
+</script>
+{% endblock %}

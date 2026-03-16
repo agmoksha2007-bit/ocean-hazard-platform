@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Assist — Ocean Hazard Platform{% endblock %}
+{% block page_title %}ASSIST{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Quick <span class="accent">Assist</span></h1>
+  <p>Fast-access assistance tools and emergency shortcuts for ocean hazard response.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px">
+  <a href="{{ url_for('report_hazard') }}" class="glass-card" style="text-decoration:none;padding:28px 20px;text-align:center;transition:all 0.25s">
+    <i class="fas fa-triangle-exclamation" style="font-size:2rem;color:var(--red);display:block;margin-bottom:12px"></i>
+    <div style="font-size:0.9rem;font-weight:700;color:var(--txt)">Report Hazard</div>
+    <div style="font-size:0.75rem;color:var(--txt2);margin-top:5px">Submit a new report immediately</div>
+  </a>
+  <a href="{{ url_for('alerts_page') }}" class="glass-card" style="text-decoration:none;padding:28px 20px;text-align:center;transition:all 0.25s">
+    <i class="fas fa-bell" style="font-size:2rem;color:var(--orange);display:block;margin-bottom:12px"></i>
+    <div style="font-size:0.9rem;font-weight:700;color:var(--txt)">Check Alerts</div>
+    <div style="font-size:0.75rem;color:var(--txt2);margin-top:5px">View latest authority alerts</div>
+  </a>
+  <a href="{{ url_for('live_map') }}" class="glass-card" style="text-decoration:none;padding:28px 20px;text-align:center;transition:all 0.25s">
+    <i class="fas fa-map-marked-alt" style="font-size:2rem;color:var(--cyan);display:block;margin-bottom:12px"></i>
+    <div style="font-size:0.9rem;font-weight:700;color:var(--txt)">Live Map</div>
+    <div style="font-size:0.75rem;color:var(--txt2);margin-top:5px">See hazard locations on map</div>
+  </a>
+  <a href="{{ url_for('community_reports') }}" class="glass-card" style="text-decoration:none;padding:28px 20px;text-align:center;transition:all 0.25s">
+    <i class="fas fa-users" style="font-size:2rem;color:var(--teal);display:block;margin-bottom:12px"></i>
+    <div style="font-size:0.9rem;font-weight:700;color:var(--txt)">Community Reports</div>
+    <div style="font-size:0.75rem;color:var(--txt2);margin-top:5px">Browse all submitted reports</div>
+  </a>
+  <a href="{{ url_for('support') }}" class="glass-card" style="text-decoration:none;padding:28px 20px;text-align:center;transition:all 0.25s">
+    <i class="fas fa-headset" style="font-size:2rem;color:var(--yellow);display:block;margin-bottom:12px"></i>
+    <div style="font-size:0.9rem;font-weight:700;color:var(--txt)">Support</div>
+    <div style="font-size:0.75rem;color:var(--txt2);margin-top:5px">Contact our support team</div>
+  </a>
+  <a href="{{ url_for('safety_tips') }}" class="glass-card" style="text-decoration:none;padding:28px 20px;text-align:center;transition:all 0.25s">
+    <i class="fas fa-shield-halved" style="font-size:2rem;color:var(--orange);display:block;margin-bottom:12px"></i>
+    <div style="font-size:0.9rem;font-weight:700;color:var(--txt)">Safety Tips</div>
+    <div style="font-size:0.75rem;color:var(--txt2);margin-top:5px">Access emergency guidelines</div>
+  </a>
+</div>
+
+<!-- Emergency Numbers -->
+<div class="glass-card">
+  <div class="card-header"><h2><i class="fas fa-phone-volume"></i> Emergency Contacts</h2></div>
+  <div class="card-body">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      {% for name, number, icon in [
+        ('Coast Guard', '1554', 'ship'),
+        ('National Emergency', '112', 'ambulance'),
+        ('Disaster Management', '1078', 'house-tsunami'),
+        ('Police', '100', 'shield-halved'),
+        ('Fire &amp; Rescue', '101', 'fire'),
+        ('Ambulance', '108', 'truck-medical'),
+      ] %}
+      <div style="background:rgba(0,20,50,0.5);border:1px solid var(--border);
+        border-radius:10px;padding:14px;text-align:center">
+        <i class="fas fa-{{ icon }}" style="font-size:1.3rem;color:var(--cyan);display:block;margin-bottom:8px"></i>
+        <div style="font-size:0.78rem;color:var(--txt2)">{{ name }}</div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:1rem;color:var(--teal);font-weight:700;margin-top:4px">{{ number }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

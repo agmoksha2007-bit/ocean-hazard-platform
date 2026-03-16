@@ -1,0 +1,22 @@
+# Secret files — NEVER upload these
+serviceAccountKey.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+venv/
+env/
+
+# Uploads (user files)
+static/images/uploads/*
+!static/images/uploads/.gitkeep
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+desktop.ini

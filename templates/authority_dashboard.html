@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Authority Dashboard — Ocean Hazard Platform{% endblock %}
+{% block page_title %}AUTHORITY DASHBOARD{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1><span class="accent">Authority</span> Control Center</h1>
+  <p>Manage and respond to all submitted hazard reports from the community.</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card s-cyan">
+    <div class="stat-top">
+      <div class="stat-label">Total Reports</div>
+      <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+    </div>
+    <div class="stat-value">{{ total_reports }}</div>
+    <div class="stat-sub">All time submissions</div>
+  </div>
+  <div class="stat-card s-red">
+    <div class="stat-top">
+      <div class="stat-label">Active Hazards</div>
+      <div class="stat-icon"><i class="fas fa-triangle-exclamation"></i></div>
+    </div>
+    <div class="stat-value">{{ active_hazards }}</div>
+    <div class="stat-sub">Pending action</div>
+  </div>
+  <div class="stat-card s-orange">
+    <div class="stat-top">
+      <div class="stat-label">Alerts Issued</div>
+      <div class="stat-icon"><i class="fas fa-bell"></i></div>
+    </div>
+    <div class="stat-value">{{ total_alerts }}</div>
+    <div class="stat-sub">By authority</div>
+  </div>
+  <div class="stat-card s-teal">
+    <div class="stat-top">
+      <div class="stat-label">Pending Review</div>
+      <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+    </div>
+    <div class="stat-value">{{ pending }}</div>
+    <div class="stat-sub">Await response</div>
+  </div>
+</div>
+
+<!-- Recent Alerts -->
+<div class="glass-card" style="margin-bottom:18px">
+  <div class="card-header">
+    <h2><i class="fas fa-bell"></i> Recent Authority Alerts</h2>
+    <a href="{{ url_for('alerts_page') }}" class="btn btn-outline btn-sm">All Alerts</a>
+  </div>
+  <div class="card-body">
+    {% for a in alerts[:2] %}
+    <div class="alert-item">
+      <div class="alert-sev-icon sev-{% if a.severity == 'High' %}high{% elif a.severity == 'Medium' %}medium{% else %}low{% endif %}">
+        <i class="fas fa-bell"></i>
+      </div>
+      <div class="alert-item-body">
+        <div class="alert-item-title">{{ a.title }}</div>
+        <div class="alert-item-msg">{{ a.message }}</div>
+        <div class="alert-item-meta">{{ a.date }} &nbsp;·&nbsp; {{ a.time }}</div>
+      </div>
+      <span class="badge badge-{% if a.severity == 'High' %}high{% elif a.severity == 'Medium' %}med{% else %}low{% endif %}">{{ a.severity }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- All Reports Table -->
+<div class="glass-card">
+  <div class="card-header">
+    <h2><i class="fas fa-list-ul"></i> All Hazard Reports</h2>
+    <a href="{{ url_for('community_reports') }}" class="btn btn-outline btn-sm">Full View</a>
+  </div>
+  <div class="card-body" style="padding:0 0 4px">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Type</th><th>Location</th><th>Reporter</th><th>Time</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reports %}
+        <tr>
+          <td style="color:var(--txt3)">{{ r.id }}</td>
+          <td style="color:var(--txt)">{{ r.type }}</td>
+          <td>{{ r.location }}</td>
+          <td>{{ r.reporter }}</td>
+          <td>{{ r.time }}</td>
+          <td>
+            <span class="badge badge-{% if r.status == 'Active' %}active{% elif r.status == 'Warning' %}warn{% else %}ok{% endif %}">
+              {{ r.status }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
